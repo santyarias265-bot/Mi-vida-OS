@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#09090b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>MiVida OS — Control Personal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js para gráficos de finanzas -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        surface: {
+                            950: '#09090b',
+                            900: '#111114',
+                            850: '#17171c',
+                            800: '#1f1f26',
+                            700: '#2b2b36',
+                        },
+                        accent: {
+                            violet: '#8b5cf6',
+                            emerald: '#10b981',
+                            amber: '#f59e0b',
+                            rose: '#f43f5e',
+                            cyan: '#06b6d4',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos personalizados para scrollbars y transiciones suaves */
+        body {
+            background-color: #09090b;
+            color: #f4f4f5;
+            -webkit-tap-highlight-color: transparent;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #111114; }
+        ::-webkit-scrollbar-thumb { background: #2b2b36; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3f3f4e; }
+        .glass {
+            background: rgba(23, 23, 28, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .fade-in { animation: fadeIn 0.22s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .nav-active-desktop {
+            background: linear-gradient(90deg, rgba(139, 92, 246, 0.22) 0%, rgba(139, 92, 246, 0.04) 100%);
+            border-left: 3px solid #8b5cf6;
+            color: #fff;
+        }
+        .nav-active-mobile { color: #a78bfa; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row font-sans antialiased overflow-x-hidden">
+
+    <!-- ==================== SIDEBAR (ESCRITORIO) ==================== -->
+    <aside class="hidden md:flex flex-col w-64 bg-surface-900 border-r border-zinc-800/80 h-screen sticky top-0 shrink-0 z-30">
+        <div class="p-5 flex items-center gap-3 border-b border-zinc-800/80">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-violet-500/20">
+                <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg tracking-tight text-white leading-none">MiVida OS</h1>
+                <p class="text-[11px] text-zinc-400 mt-1">Centro personal</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+            <button onclick="switchTab('finance')" data-tab="finance" class="nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-surface-800/60 transition">
+                <i data-lucide="wallet" class="w-4 h-4"></i> Finanzas
+            </button>
+            <button onclick="switchTab('tasks')" data-tab="tasks" class="nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-surface-800/60 transition">
+                <i data-lucide="check-square" class="w-4 h-4"></i> Tareas & Setup
+            </button>
+            <button onclick="switchTab('notes')" data-tab="notes" class="nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-surface-800/60 transition">
+                <i data-lucide="book-open" class="w-4 h-4"></i> Bloc de Notas
+            </button>
+            <button onclick="switchTab('goals')" data-tab="goals" class="nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-surface-800/60 transition">
+                <i data-lucide="target" class="w-4 h-4"></i> Metas
+            </button>
+            <button onclick="switchTab('calendar')" data-tab="calendar" class="nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-surface-800/60 transition">
+                <i data-lucide="calendar-days" class="w-4 h-4"></i> Calendario
+            </button>
+        </nav>
+
+        <div class="p-3 border-t border-zinc-800/80 space-y-2">
+            <button onclick="openAIModal()" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white shadow-lg shadow-violet-600/20 transition">
+                <i data-lucide="bot" class="w-4 h-4"></i> Asistente IA
+            </button>
+            <button onclick="openSettingsModal()" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-surface-800 transition">
+                <i data-lucide="settings" class="w-4 h-4"></i> Ajustes y Respaldo
+            </button>
+        </div>
+    </aside>
+
+    <!-- ==================== HEADER MÓVIL ==================== -->
+    <header class="md:hidden sticky top-0 z-30 glass border-b border-zinc-800/80 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-cyan-500 flex items-center justify-center">
+                <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-base text-white leading-none">MiVida OS</h1>
+                <p id="mobile-header-subtitle" class="text-[11px] text-zinc-400 mt-0.5">Finanzas</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="openAIModal()" class="p-2 rounded-xl bg-violet-600/20 text-violet-300 border border-violet-500/30" title="Asistente IA">
+                <i data-lucide="bot" class="w-4 h-4"></i>
+            </button>
+            <button onclick="openSettingsModal()" class="p-2 rounded-xl bg-surface-800 text-zinc-300 border border-zinc-700/60" title="Ajustes">
+                <i data-lucide="settings" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+    <main class="flex-1 min-w-0 pb-24 md:pb-10 px-4 md:px-8 pt-5 md:pt-7 max-w-7xl w-full mx-auto">
+
+        <!-- Banner global de recordatorios próximos -->
+        <div id="upcoming-banner" class="hidden mb-5 rounded-2xl bg-gradient-to-r from-amber-500/15 via-surface-850 to-surface-850 border border-amber-500/30 p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-amber-400">Recordatorio próximo</p>
+                    <p id="upcoming-banner-text" class="text-sm text-zinc-100 font-medium"></p>
+                </div>
+            </div>
+            <button onclick="switchTab('calendar')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 transition">
+                Ver calendario
+            </button>
+        </div>
+
+        <!-- ==================== SECCIÓN 1: FINANZAS ==================== -->
+        <section id="tab-finance" class="tab-panel fade-in space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-2xl font-bold text-white">Control de Gastos</h2>
+                    <p class="text-sm text-zinc-400">Resumen financiero, presupuesto y movimientos</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="exportFinanceCSV()" class="px-3.5 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 border border-zinc-700/70 text-xs font-semibold text-zinc-200 flex items-center gap-2 transition">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i> Exportar CSV
+                    </button>
+                    <button onclick="openTransactionModal()" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs sm:text-sm font-semibold text-white flex items-center gap-2 shadow-lg shadow-violet-600/20 transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Nuevo Movimiento
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tarjetas KPI -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="bg-surface-850 border border-zinc-800/80 rounded-2xl p-4 sm:p-5">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-medium text-zinc-400">Balance Disponible</span>
+                        <span class="p-1.5 rounded-lg bg-violet-500/15 text-violet-400"><i data-lucide="wallet" class="w-4 h-4"></i></span>
+                    </div>
+                    <p id="kpi-balance" class="text-lg sm:text-2xl font-bold text-white truncate">$0</p>
+                    <p class="text-[11px] text-zinc-500 mt-1">Ingresos − Gastos − Ahorros</p>
+                </div>
+                <div class="bg-surface-850 border border-zinc-800/80 rounded-2xl p-4 sm:p-5">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-medium text-zinc-400">Ingresos</span>
+                        <span class="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-400"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
+                    </div>
+                    <p id="kpi-income" class="text-lg sm:text-2xl font-bold text-emerald-400 truncate">$0</p>
+                    <p class="text-[11px] text-zinc-500 mt-1">Total acumulado</p>
+                </div>
+                <div class="bg-surface-850 border border-zinc-800/80 rounded-2xl p-4 sm:p-5">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-medium text-zinc-400">Gastos</span>
+                        <span class="p-1.5 rounded-lg bg-rose-500/15 text-rose-400"><i data-lucide="trending-down" class="w-4 h-4"></i></span>
+                    </div>
+                    <p id="kpi-expense" class="text-lg sm:text-2xl font-bold text-rose-400 truncate">$0</p>
+                    <p class="text-[11px] text-zinc-500 mt-1">Salidas registradas</p>
+                </div>
+                <div class="bg-surface-850 border border-zinc-800/80 rounded-2xl p-4 sm:p-5">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-medium text-zinc-400">Total Ahorrado</span>
+                        <span class="p-1.5 rounded-lg bg-cyan-500/15 text-cyan-400"><i data-lucide="piggy-bank" class="w-4 h-4"></i></span>
+                    </div>
+                    <p id="kpi-savings" class="text-lg sm:text-2xl font-bold text-cyan-400 truncate">$0</p>
+                    <p id="kpi-savings-rate" class="text-[11px] text-zinc-500 mt-1">Tasa de ahorro: 0%</p>
+                </div>
+            </div>
+
+            <!-- Gráficos y Presupuesto -->
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+                <div class="lg:col-span-2 bg-surface-850 border border-zinc-800/80 rounded-2xl p-5 flex flex-col">
+                    <h3 class="text-sm font-semibold text-white mb-4">Gastos por Categoría</h3>
+                    <div class="relative flex-1 min-h-[220px] flex items-center justify-center">
+                        <canvas id="expenseChart"></canvas>
+                        <p id="chart-empty-msg" class="hidden text-xs text-zinc-500 text-center">Registra un gasto para ver el gráfico.</p>
+                    </div>
+                </div>
+                <div class="lg:col-span-3 bg-surface-850 border border-zinc-800/80 rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-sm font-semibold text-white">Presupuesto por Categoría</h3>
+                        <span id="budget-summary-label" class="text-xs text-zinc-400"></span>
+                    </div>
+                    <div id="category-bars" class="space-y-3.5"></div>
+                </div>
+            </div>
+
+            <!-- Historial de movimientos -->
+            <div class="bg-surface-850 border border-zinc-800/80 rounded-2xl p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <h3 class="text-sm font-semibold text-white">Historial de Movimientos</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <select id="filter-tx-type" onchange="renderFinance()" class="bg-surface-900 border border-zinc-700/80 rounded-xl px-3 py-1.5 text-xs text-zinc-200 focus:outline-none focus:border-violet-500">
+                            <option value="all">Todos los tipos</option>
+                            <option value="ingreso">Ingresos</option>
+                            <option value="gasto">Gastos</option>
+                            <option value="ahorro">Ahorros</option>
+                        </select>
+                        <select id="filter-tx-cat" onchange="renderFinance()" class="bg-surface-900 border border-zinc-700/80 rounded-xl px-3 py-1.5 text-xs text-zinc-200 focus:outline-none focus:border-violet-500">
+                            <option value="all">Todas las categorías</option>
+                            <option value="Comida">Comida</option>
+                            <option value="Tecnología/PC">Tecnología/PC</option>
+                            <option value="Transporte">Transporte</option>
+                            <option value="Entretenimiento">Entretenimiento</option>
+                            <option value="Estudio">Estudio</option>
+                            <option value="Ahorro">Ahorro</option>
+                            <option value="Otros">Otros</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="tx-list" class="divide-y divide-zinc-800/80 max-h-[380px] overflow-y-auto pr-1"></div>
+            </div>
+        </section>
+
+        <!-- ==================== SECCIÓN 2: TAREAS & SETUP ==================== -->
+        <section id="tab-tasks" class="tab-panel hidden fade-in space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-2xl font-bold text-white">Tareas por Cumplir</h2>
+                    <p class="text-sm text-zinc-400">Checklists de proyectos, PC/Setup, estudio y vida diaria</p>
+                </div>
+                <button onclick="openTaskModal()" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold text-white flex items-center justify-center gap-2 shadow-lg shadow-violet-600/20 transition">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Nueva Tarea
+                </button>
+            </div>
+
+            <!-- Barra de progreso general -->
+            <div class="bg-surface-850 border border-zinc-800/80 rounded-2xl p-5">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-semibold text-white">Progreso General</span>
+                    <span id="tasks-progress-text" class="text-sm font-bold text-violet-400">0%</span>
+                </div>
+                <div class="w-full h-3 bg-surface-950 rounded-full overflow-hidden">
+                    <div id="tasks-progress-bar" class="h-full bg-gradient-to-r from-violet-500 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <p id="tasks-count-label" class="text-xs text-zinc-400 mt-2">0 de 0 tareas completadas</p>
+            </div>
+
+            <!-- Filtros -->
+            <div class="flex flex-wrap gap-2">
+                <select id="filter-task-cat" onchange="renderTasks()" class="bg-surface-850 border border-zinc-700/80 rounded-xl px-3.5 py-2 text-xs text-zinc-200 focus:outline-none focus:border-violet-500">
+                    <option value="all">Todas las categorías</option>
+                    <option value="PC / Setup">PC / Setup</option>
+                    <option value="Estudio">Estudio</option>
+                    <option value="Personal">Personal</option>
+                    <option value="Compras">Compras</option>
+                </select>
+                <select id="filter-task-status" onchange="renderTasks()" class="bg-surface-850 border border-zinc-700/80 rounded-xl px-3.5 py-2 text-xs text-zinc-200 focus:outline-none focus:border-violet-500">
+                    <option value="all">Todos los estados</option>
+                    <option value="pending">Pendientes</option>
+                    <option value="done">Completadas</option>
+                </select>
+            </div>
+
+            <div id="tasks-list" class="space-y-2.5"></div>
+        </section>
+
+        <!-- ==================== SECCIÓN 3: BLOC DE NOTAS ==================== -->
+        <section id="tab-notes" class="tab-panel hidden fade-in space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-2xl font-bold text-white">Bloc de Notas</h2>
+                    <p class="text-sm text-zinc-400">Crea páginas ilimitadas con portadas, fotos y etiquetas</p>
+                </div>
+                <button onclick="createNewNote()" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold text-white flex items-center justify-center gap-2 shadow-lg shadow-violet-600/20 transition">
+                    <i data-lucide="file-plus" class="w-4 h-4"></i> Nueva Página
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-[540px]">
+                <!-- Lista de páginas -->
+                <div class="lg:col-span-4 bg-surface-850 border border-zinc-800/80 rounded-2xl p-3 flex flex-col">
+                    <div class="relative mb-3">
+                        <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3 top-2.5"></i>
+                        <input id="notes-search" oninput="renderNotesList()" type="text" placeholder="Buscar página..." class="w-full bg-surface-950 border border-zinc-800 rounded-xl pl-9 pr-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-violet-500">
+                    </div>
+                    <div id="notes-list" class="space-y-2 overflow-y-auto max-h-[460px] pr-1"></div>
+                </div>
+
+                <!-- Editor de página -->
+                <div id="note-editor-container" class="lg:col-span-8 bg-surface-850 border border-zinc-800/80 rounded-2xl overflow-hidden flex flex-col">
+                    <!-- Portada de la nota -->
+                    <div id="note-cover-wrapper" class="relative h-40 sm:h-48 bg-surface-900 border-b border-zinc-800 flex items-center justify-center overflow-hidden group">
+                        <img id="note-cover-img" src="" alt="Portada" class="hidden w-full h-full object-cover">
+                        <div id="note-cover-placeholder" class="text-center px-4">
+                            <i data-lucide="image" class="w-8 h-8 text-zinc-600 mx-auto mb-1"></i>
+                            <p class="text-xs text-zinc-500">Sin portada — agrega una foto desde tu dispositivo o URL</p>
+                        </div>
+                        <div class="absolute bottom-3 right-3 flex gap-2">
+                            <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-black/70 hover:bg-black/90 text-white text-xs font-medium backdrop-blur flex items-center gap-1.5 transition">
+                                <i data-lucide="upload" class="w-3.5 h-3.5"></i> Subir foto
+                                <input id="note-cover-file" type="file" accept="image/*" class="hidden" onchange="handleNoteCoverUpload(event)">
+                            </label>
+                            <button onclick="promptNoteCoverURL()" class="px-3 py-1.5 rounded-lg bg-black/70 hover:bg-black/90 text-white text-xs font-medium backdrop-blur flex items-center gap-1.5 transition">
+                                <i data-lucide="link" class="w-3.5 h-3.5"></i> URL
+                            </button>
+                            <button id="note-cover-remove" onclick="removeNoteCover()" class="hidden px-2.5 py-1.5 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-white text-xs font-medium backdrop-blur transition" title="Quitar portada">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-4 sm:p-5 flex-1 flex flex-col gap-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <select id="note-tag-select" onchange="saveCurrentNote()" class="bg-surface-900 border border-zinc-700/70 rounded-lg px-2.5 py-1 text-xs text-zinc-200 focus:outline-none">
+                                <option value="violet">Violeta · Idea</option>
+                                <option value="emerald">Esmeralda · Personal</option>
+                                <option value="cyan">Cian · Tecnología</option>
+                                <option value="amber">Ámbar · Estudio</option>
+                                <option value="rose">Rosa · Importante</option>
+                            </select>
+                            <div class="flex items-center gap-2">
+                                <span id="note-saved-indicator" class="text-[11px] text-emerald-400">Guardado</span>
+                                <button onclick="deleteCurrentNote()" class="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 transition" title="Eliminar página">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <input id="note-title-input" oninput="saveCurrentNote()" type="text" placeholder="Título de la página..." class="w-full bg-transparent text-xl sm:text-2xl font-bold text-white placeholder-zinc-600 focus:outline-none">
+                        <textarea id="note-body-input" oninput="saveCurrentNote()" placeholder="Escribe tus ideas, apuntes, especificaciones o lo que necesites..." class="w-full flex-1 min-h-[240px] bg-transparent text-sm text-zinc-200 placeholder-zinc-600 leading-relaxed focus:outline-none resize-none"></textarea>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SECCIÓN 4: METAS ==================== -->
+        <section id="tab-goals" class="tab-panel hidden fade-in space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-2xl font-bold text-white">Metas y Objetivos</h2>
+                    <p class="text-sm text-zinc-400">Organizadas a corto, medio y largo plazo con portadas y abonos</p>
+                </div>
+                <button onclick="openGoalModal()" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold text-white flex items-center justify-center gap-2 shadow-lg shadow-violet-600/20 transition">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Nueva Meta
+                </button>
+            </div>
+
+            <!-- Pestañas de plazo -->
+            <div class="flex gap-2 overflow-x-auto pb-1">
+                <button onclick="setGoalFilter('short')" data-goal-tab="short" class="goal-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-violet-600 text-white transition">Corto Plazo (0-6m)</button>
+                <button onclick="setGoalFilter('medium')" data-goal-tab="medium" class="goal-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-surface-850 text-zinc-400 border border-zinc-800 hover:text-white transition">Medio Plazo (6-18m)</button>
+                <button onclick="setGoalFilter('long')" data-goal-tab="long" class="goal-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-surface-850 text-zinc-400 border border-zinc-800 hover:text-white transition">Largo Plazo (+18m)</button>
+            </div>
+
+            <div id="goals-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- ==================== SECCIÓN 5: CALENDARIO ==================== -->
+        <section id="tab-calendar" class="tab-panel hidden fade-in space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-2xl font-bold text-white">Calendario Interactivo</h2>
+                    <p class="text-sm text-zinc-400">Fechas importantes, entregas y recordatorios</p>
+                </div>
+                <button onclick="requestNotificationPermission()" id="btn-notify-perm" class="px-4 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 border border-zinc-700 text-xs sm:text-sm font-semibold text-zinc-100 flex items-center justify-center gap-2 transition">
+                    <i data-lucide="bell" class="w-4 h-4 text-amber-400"></i> Activar Notificaciones
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <!-- Vista mensual -->
+                <div class="lg:col-span-7 bg-surface-850 border border-zinc-800/80 rounded-2xl p-4 sm:p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 id="cal-month-label" class="text-base sm:text-lg font-bold text-white capitalize"></h3>
+                        <div class="flex gap-1.5">
+                            <button onclick="changeMonth(-1)" class="p-2 rounded-xl bg-surface-900 hover:bg-surface-700 border border-zinc-800 text-zinc-300 transition"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                            <button onclick="goToday()" class="px-3 py-1.5 rounded-xl bg-surface-900 hover:bg-surface-700 border border-zinc-800 text-xs font-medium text-zinc-200 transition">Hoy</button>
+                            <button onclick="changeMonth(1)" class="p-2 rounded-xl bg-surface-900 hover:bg-surface-700 border border-zinc-800 text-zinc-300 transition"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-7 text-center text-[11px] font-semibold text-zinc-500 mb-2">
+                        <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
+                    </div>
+                    <div id="cal-grid" class="grid grid-cols-7 gap-1 sm:gap-1.5"></div>
+                </div>
+
+                <!-- Panel de eventos del día seleccionado -->
+                <div class="lg:col-span-5 bg-surface-850 border border-zinc-800/80 rounded-2xl p-4 sm:p-5 flex flex-col">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <p class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">Eventos del día</p>
+                            <h3 id="cal-selected-date-label" class="text-base font-bold text-white capitalize"></h3>
+                        </div>
+                        <button onclick="openEventModal()" class="px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-semibold text-white flex items-center gap-1.5 transition">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Agregar
+                        </button>
+                    </div>
+                    <div id="cal-events-list" class="space-y-2.5 flex-1 max-h-[340px] overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== NAVEGACIÓN INFERIOR (MÓVIL) ==================== -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 glass border-t border-zinc-800/90 px-2 py-2 flex items-center justify-around">
+        <button onclick="switchTab('finance')" data-tab="finance" class="nav-btn-mobile flex flex-col items-center gap-1 px-2 py-1 text-zinc-400">
+            <i data-lucide="wallet" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Finanzas</span>
+        </button>
+        <button onclick="switchTab('tasks')" data-tab="tasks" class="nav-btn-mobile flex flex-col items-center gap-1 px-2 py-1 text-zinc-400">
+            <i data-lucide="check-square" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Tareas</span>
+        </button>
+        <button onclick="switchTab('notes')" data-tab="notes" class="nav-btn-mobile flex flex-col items-center gap-1 px-2 py-1 text-zinc-400">
+            <i data-lucide="book-open" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Notas</span>
+        </button>
+        <button onclick="switchTab('goals')" data-tab="goals" class="nav-btn-mobile flex flex-col items-center gap-1 px-2 py-1 text-zinc-400">
+            <i data-lucide="target" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Metas</span>
+        </button>
+        <button onclick="switchTab('calendar')" data-tab="calendar" class="nav-btn-mobile flex flex-col items-center gap-1 px-2 py-1 text-zinc-400">
+            <i data-lucide="calendar-days" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Agenda</span>
+        </button>
+    </nav>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 hidden px-4 py-2.5 rounded-xl bg-surface-800 border border-zinc-700 text-sm text-white shadow-2xl flex items-center gap-2">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-msg"></span>
+    </div>
+
+    <!-- ==================== MODALES ==================== -->
+
+    <!-- Modal: Nuevo Movimiento -->
+    <div id="modal-tx" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-surface-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-white">Nuevo Movimiento</h3>
+                <button onclick="closeModal('modal-tx')" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="submitTransaction(event)" class="space-y-3.5">
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-1">Tipo</label>
+                    <select id="tx-type" class="w-full bg-surface-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500">
+                        <option value="gasto">Gasto</option>
+                        <option value="ingreso">Ingreso</option>
+                        <option value="ahorro">Ahorro</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-1">Concepto</label>
+                    <input id="tx-concept" required type="text" placeholder="Ej: Almuerzo, Mesada, RAM..." class="w-full bg-surface-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs text-zinc-400 block mb-1">Monto</label>
+                        <input id="tx-amount" required type="number" step="any" min="1" placeholder="50000" class="w-full bg-surface-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500">
+                    </div>
+                    <div>
+                        <label class="text-xs text-zinc-400 block mb-1">Fecha</label>
+                        <input id="tx-date" required type="date" class="w-full bg-surface-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-1">Categoría</label>
+                    <select id="tx-category" class="w-full bg-surface-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500">
+                        <option value="Comida">Comida</option>
+                        <option value="Tecnología/PC">Tecnología/PC</option>
+                        <option value="Transporte">Transporte</option>
+                        <option value="Entretenimiento">Entretenimiento</option>
+                        <option value="Estudio">Estudio</option>
+                        <option value="Ahorro">Ahorro</option>
+                        <option value="Otros">Otros</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold text-white transition mt-2">Guardar Movimiento</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Nueva Tarea -->
+    <div id="modal-task" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-surface-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-white">Nueva Tarea</h3>
+                <button onclick="closeModal('modal-task')" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="submitTask(event)" class="space-y-3.5">
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-1">Descripción de la tarea</label>
+                    <input id="task-title" required type="text" placeholder="Ej: Revisar temperaturas del CPU..." class="w-full bg-surface-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs text-zinc-400 block mb-1">Categoría</label>
+                        <select id="task-cat" class="w-full bg-surface-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500">
+                            <option value="PC / Setup">PC / Setup</option>
+                            <option value="Estudio">Estudio</option>
+                            <option value="Personal">Personal</option>
+                            <option value="Compras">Compras</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs text-zinc-400 block mb-1">Prioridad</label>
+                        <select id="task-priority" class="w-full bg-surface-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500">
+                            <option value="Alta">Alta</option>
+                            <option value="Media" selected>Media</option>
+                            <option value="Baja">Baja</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold text-white transition mt-2">Agregar Tarea</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Nueva Meta -->
+    <div id="modal-goal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-surface-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-white">Nueva Meta</h3>
+                <button onclick="closeModal('modal-goal')" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="submitGoal(event)" class="space-y-3.5">
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-1">Título</label>
+                    <input id="goal-title" required type="text" placeholder="Ej: Comprar UPS / Monitor" class="w-full bg-surface-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs text-zinc-400 block mb-1">Plazo</label>
+                        <select id="goal-term" class="w-full bg-surface-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500">
+                            <option value="short">Corto (0-6m)</option>
+                            <option value="medium">Medio (6-18m)</option>
+                            <option value="long">Largo (+18m)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs text-zinc-400 block mb-1">Fecha objetivo</label>
+                        <input id="goal-date" type="date" class="w-full bg-surface-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs text-zinc-400 block mb-1">Monto objetivo</label>
+                        <input id="goal-target" required type="number" step="any" min="1" placeholder="500000" class="w-full bg-surface-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500">
+                    </div>
+                    <div>
+                        <label class="text-xs text-zinc-400 block mb-1">Ahorrado inicial</label>
+                        <input id="goal-current" type="number" step="any" min="0" value="0" class="w-full bg-surface-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-1">Portada (URL opcional o subir foto)</label>
+                    <input id="goal-cover-url" type="url" placeholder="https://..." class="w-full bg-surface-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-violet-500 mb-2">
+                    <input id="goal-cover-file" type="file" accept="image/*" class="text-xs text-zinc-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-surface-800 file:text-zinc-200 file:text-xs">
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold text-white transition mt-2">Crear Meta</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Abonar a Meta -->
+    <div id="modal-goal-fund" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-surface-900 border border-zinc-800 rounded-2xl w-full max-w-sm p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-bold text-white">Abonar a Meta</h3>
+                <button onclick="closeModal('modal-goal-fund')" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <p id="fund-goal-name" class="text-xs text-zinc-400 mb-3"></p>
+            <form onsubmit="submitGoalFund(event)" class="space-y-3">
+                <input id="fund-amount" required type="number" step="any" min="1" placeholder="Monto a abonar" class="w-full bg-surface-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500">
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold text-white transition">Sumar Abono</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Nuevo Evento Calendario -->
+    <div id="modal-event" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-surface-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-white">Nuevo Evento</h3>
+                <button onclick="closeModal('modal-event')" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="submitEvent(event)" class="space-y-3.5">
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-1">Título</label>
+                    <input id="ev-title" required type="text" placeholder="Ej: Mantenimiento PC, Entrega, Pago..." class="w-full bg-surface-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs text-zinc-400 block mb-1">Fecha</label>
+                        <input id="ev-date" required type="date" class="w-full bg-surface-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500">
+                    </div>
+                    <div>
+                        <label class="text-xs text-zinc-400 block mb-1">Hora</label>
+                        <input id="ev-time" type="time" value="09:00" class="w-full bg-surface-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-1">Nota opcional</label>
+                    <input id="ev-note" type="text" placeholder="Detalles rápidos..." class="w-full bg-surface-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500">
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold text-white transition mt-2">Guardar Evento</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Asistente IA -->
+    <div id="modal-ai" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-surface-900 border border-violet-500/30 rounded-2xl w-full max-w-lg p-5 shadow-2xl max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center">
+                        <i data-lucide="bot" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-white leading-none">Resumen Inteligente</h3>
+                        <p class="text-[11px] text-zinc-400 mt-1">Análisis local de tus datos en tiempo real</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-ai')" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="ai-insights-body" class="space-y-3 text-sm text-zinc-200"></div>
+            <div class="mt-4 pt-4 border-t border-zinc-800 flex items-center justify-between gap-3">
+                <p class="text-[11px] text-zinc-500">Puedes configurar una API key externa en Ajustes si deseas conectar un modelo en la nube más adelante.</p>
+                <button onclick="closeModal('modal-ai')" class="px-4 py-1.5 rounded-xl bg-surface-800 hover:bg-surface-700 text-xs font-semibold text-white shrink-0">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Ajustes y Respaldo -->
+    <div id="modal-settings" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-surface-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-white">Ajustes y Respaldo</h3>
+                <button onclick="closeModal('modal-settings')" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <div>
+                <label class="text-xs text-zinc-400 block mb-1">Moneda principal</label>
+                <select id="set-currency" onchange="saveSettings()" class="w-full bg-surface-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500">
+                    <option value="COP">COP ($) — Peso Colombiano</option>
+                    <option value="USD">USD ($) — Dólar Estadounidense</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="text-xs text-zinc-400 block mb-1">API Key IA (Opcional, guardado local)</label>
+                <input id="set-apikey" onchange="saveSettings()" type="password" placeholder="sk-... (solo si deseas conectar una API)" class="w-full bg-surface-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-violet-500">
+            </div>
+
+            <div class="pt-2 border-t border-zinc-800 space-y-2">
+                <p class="text-xs font-semibold text-zinc-300">Copia de seguridad (JSON)</p>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="exportBackupJSON()" class="py-2.5 rounded-xl bg-surface-800 hover:bg-surface-700 border border-zinc-700 text-xs font-semibold text-white flex items-center justify-center gap-1.5 transition">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i> Exportar JSON
+                    </button>
+                    <label class="cursor-pointer py-2.5 rounded-xl bg-surface-800 hover:bg-surface-700 border border-zinc-700 text-xs font-semibold text-white flex items-center justify-center gap-1.5 transition">
+                        <i data-lucide="upload" class="w-3.5 h-3.5"></i> Importar JSON
+                        <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)">
+                    </label>
+                </div>
+            </div>
+
+            <div class="pt-2 border-t border-zinc-800">
+                <button onclick="resetAllData()" class="w-full py-2.5 rounded-xl bg-rose-600/15 hover:bg-rose-600/25 border border-rose-500/30 text-xs font-semibold text-rose-400 transition">
+                    Restablecer datos de ejemplo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== LÓGICA DE LA APLICACIÓN ==================== -->
+    <script>
+        const STORAGE_KEY = 'mivida_os_data_v1';
+
+        const todayISO = () => new Date().toISOString().split('T')[0];
+        const addDaysISO = (days) => {
+            const d = new Date();
+            d.setDate(d.getDate() + days);
+            return d.toISOString().split('T')[0];
+        };
+
+        // Datos iniciales realistas
+        function getDefaultState() {
+            return {
+                settings: { currency: 'COP', apiKey: '' },
+                transactions: [
+                    { id: 1, type: 'ingreso', concept: 'Mesada / Ingreso mensual', amount: 850000, category: 'Otros', date: todayISO() },
+                    { id: 2, type: 'ingreso', concept: 'Trabajo extra / Freelance', amount: 250000, category: 'Otros', date: addDaysISO(-4) },
+                    { id: 3, type: 'ahorro', concept: 'Ahorro mensual Upgrade PC', amount: 300000, category: 'Ahorro', date: addDaysISO(-2) },
+                    { id: 4, type: 'gasto', concept: 'Almuerzos y mercado', amount: 165000, category: 'Comida', date: addDaysISO(-1) },
+                    { id: 5, type: 'gasto', concept: 'Pasta térmica y limpiador', amount: 48000, category: 'Tecnología/PC', date: addDaysISO(-3) },
+                    { id: 6, type: 'gasto', concept: 'Bus / Transporte', amount: 52000, category: 'Transporte', date: todayISO() },
+                    { id: 7, type: 'gasto', concept: 'Suscripción / Streaming', amount: 28000, category: 'Entretenimiento', date: addDaysISO(-5) },
+                    { id: 8, type: 'gasto', concept: 'Copias y materiales', amount: 22000, category: 'Estudio', date: addDaysISO(-2) }
+                ],
+                tasks: [
+                    { id: 101, title: 'Verificar compatibilidad de RAM y placa madre', category: 'PC / Setup', priority: 'Alta', done: true },
+                    { id: 102, title: 'Revisar watts reales de la fuente de poder y UPS', category: 'PC / Setup', priority: 'Alta', done: false },
+                    { id: 103, title: 'Cotizar precio de venta del CPU actual', category: 'PC / Setup', priority: 'Media', done: false },
+                    { id: 104, title: 'Instalar y probar drivers de GPU nueva', category: 'PC / Setup', priority: 'Media', done: false },
+                    { id: 105, title: 'Organizar apuntes del semestre', category: 'Estudio', priority: 'Media', done: false },
+                    { id: 106, title: 'Hacer limpieza del escritorio y cables', category: 'Personal', priority: 'Baja', done: true }
+                ],
+                notes: [
+                    {
+                        id: 201,
+                        title: 'Notas del Upgrade PC',
+                        tag: 'cyan',
+                        cover: 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=900&q=70',
+                        body: 'Lista de verificación rápida antes de comprar:\n- Revisar espacio en el chasis para la GPU.\n- Actualizar BIOS antes de cambiar el procesador.\n- Comparar precios en al menos 2 tiendas locales.\n- Guardar cajas y facturas para garantía.',
+                        updatedAt: new Date().toISOString()
+                    },
+                    {
+                        id: 202,
+                        title: 'Regla 50/30/20 Personal',
+                        tag: 'emerald',
+                        cover: '',
+                        body: 'Intentar mantener los gastos básicos bajo control y apartar siempre primero el ahorro apenas llegue un ingreso.\n\nRecordar anotar gastos pequeños (cafés, pasajes, domicilios) porque al final del mes suman bastante.',
+                        updatedAt: new Date().toISOString()
+                    }
+                ],
+                goals: [
+                    {
+                        id: 301,
+                        title: 'Mantenimiento y UPS para el PC',
+                        term: 'short',
+                        target: 350000,
+                        current: 180000,
+                        date: addDaysISO(90),
+                        cover: 'https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&fit=crop&w=800&q=70'
+                    },
+                    {
+                        id: 302,
+                        title: 'Fondo de Emergencia (3 meses)',
+                        term: 'medium',
+                        target: 2000000,
+                        current: 650000,
+                        date: addDaysISO(300),
+                        cover: 'https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?auto=format&fit=crop&w=800&q=70'
+                    },
+                    {
+                        id: 303,
+                        title: 'Upgrade completo Setup / Monitor',
+                        term: 'long',
+                        target: 4500000,
+                        current: 900000,
+                        date: addDaysISO(620),
+                        cover: 'https://images.unsplash.com/photo-1547082299-de196ea013d6?auto=format&fit=crop&w=800&q=70'
+                    }
+                ],
+                events: [
+                    { id: 401, title: 'Revisión mensual de presupuesto', date: todayISO(), time: '19:00', note: 'Cerrar gastos del mes y pasar excedente a ahorro' },
+                    { id: 402, title: 'Limpieza de polvo del PC', date: addDaysISO(3), time: '15:00', note: 'Filtros y ventiladores' },
+                    { id: 403, title: 'Pago de suscripciones', date: addDaysISO(7), time: '10:00', note: 'Verificar saldo disponible' }
+                ]
+            };
+        }
+
+        let state = loadState();
+        let activeNoteId = state.notes[0]?.id || null;
+        let activeGoalFilter = 'short';
+        let activeFundGoalId = null;
+        let expenseChartInstance = null;
+        let calCursor = new Date();
+        let selectedDateISO = todayISO();
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return getDefaultState();
+                return Object.assign(getDefaultState(), JSON.parse(raw));
+            } catch (e) {
+                return getDefaultState();
+            }
+        }
+
+        function persist() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                showToast('Almacenamiento lleno (reduce el tamaño de las fotos)');
+            }
+        }
+
+        function formatMoney(num) {
+            const val = Number(num) || 0;
+            const cur = state.settings.currency || 'COP';
+            if (cur === 'USD') {
+                return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(val);
+            }
+            return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(val);
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+        }
+
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); lucide.createIcons(); }
+
+        // ==================== NAVEGACIÓN ====================
+        const TAB_LABELS = {
+            finance: 'Finanzas',
+            tasks: 'Tareas & Setup',
+            notes: 'Bloc de Notas',
+            goals: 'Metas',
+            calendar: 'Calendario'
+        };
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById('tab-' + tab).classList.remove('hidden');
+
+            document.getElementById('mobile-header-subtitle').textContent = TAB_LABELS[tab] || '';
+
+            document.querySelectorAll('.nav-btn-desktop').forEach(b => {
+                b.classList.toggle('nav-active-desktop', b.dataset.tab === tab);
+            });
+            document.querySelectorAll('.nav-btn-mobile').forEach(b => {
+                b.classList.toggle('nav-active-mobile', b.dataset.tab === tab);
+                b.classList.toggle('text-zinc-400', b.dataset.tab !== tab);
+            });
+
+            if (tab === 'finance') renderFinance();
+            if (tab === 'tasks') renderTasks();
+            if (tab === 'notes') { renderNotesList(); loadActiveNoteIntoEditor(); }
+            if (tab === 'goals') renderGoals();
+            if (tab === 'calendar') renderCalendar();
+            lucide.createIcons();
+        }
+
+        // ==================== 1. FINANZAS ====================
+        function openTransactionModal() {
+            document.getElementById('tx-date').value = todayISO();
+            document.getElementById('tx-concept').value = '';
+            document.getElementById('tx-amount').value = '';
+            openModal('modal-tx');
+        }
+
+        function submitTransaction(e) {
+            e.preventDefault();
+            const tx = {
+                id: Date.now(),
+                type: document.getElementById('tx-type').value,
+                concept: document.getElementById('tx-concept').value.trim(),
+                amount: parseFloat(document.getElementById('tx-amount').value),
+                category: document.getElementById('tx-category').value,
+                date: document.getElementById('tx-date').value
+            };
+            if (tx.type === 'ahorro') tx.category = 'Ahorro';
+            state.transactions.unshift(tx);
+            persist();
+            closeModal('modal-tx');
+            renderFinance();
+            showToast('Movimiento registrado');
+        }
+
+        function deleteTransaction(id) {
+            state.transactions = state.transactions.filter(t => t.id !== id);
+            persist();
+            renderFinance();
+            showToast('Movimiento eliminado');
+        }
+
+        function renderFinance() {
+            let income = 0, expense = 0, savings = 0;
+            const catTotals = {};
+
+            state.transactions.forEach(t => {
+                if (t.type === 'ingreso') income += t.amount;
+                if (t.type === 'gasto') {
+                    expense += t.amount;
+                    catTotals[t.category] = (catTotals[t.category] || 0) + t.amount;
+                }
+                if (t.type === 'ahorro') savings += t.amount;
+            });
+
+            const balance = income - expense - savings;
+            const rate = income > 0 ? Math.round((savings / income) * 100) : 0;
+
+            document.getElementById('kpi-balance').textContent = formatMoney(balance);
+            document.getElementById('kpi-income').textContent = formatMoney(income);
+            document.getElementById('kpi-expense').textContent = formatMoney(expense);
+            document.getElementById('kpi-savings').textContent = formatMoney(savings);
+            document.getElementById('kpi-savings-rate').textContent = `Tasa de ahorro: ${rate}%`;
+
+            // Gráfico Chart.js
+            const labels = Object.keys(catTotals);
+            const data = Object.values(catTotals);
+            const canvas = document.getElementById('expenseChart');
+            const emptyMsg = document.getElementById('chart-empty-msg');
+
+            if (labels.length === 0) {
+                canvas.classList.add('hidden');
+                emptyMsg.classList.remove('hidden');
+            } else {
+                canvas.classList.remove('hidden');
+                emptyMsg.classList.add('hidden');
+                if (expenseChartInstance) expenseChartInstance.destroy();
+                expenseChartInstance = new Chart(canvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels,
+                        datasets: [{
+                            data,
+                            backgroundColor: ['#8b5cf6', '#06b6d4', '#10b981', '#f59e0b', '#f43f5e', '#3b82f6'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '66%',
+                        plugins: {
+                            legend: { position: 'bottom', labels: { color: '#a1a1aa', boxWidth: 10, font: { size: 11 } } }
+                        }
+                    }
+                });
+            }
+
+            // Barras de presupuesto
+            const barsEl = document.getElementById('category-bars');
+            document.getElementById('budget-summary-label').textContent = `Total gastado: ${formatMoney(expense)}`;
+            if (labels.length === 0) {
+                barsEl.innerHTML = '<p class="text-xs text-zinc-500">Sin gastos registrados aún.</p>';
+            } else {
+                barsEl.innerHTML = labels.sort((a, b) => catTotals[b] - catTotals[a]).map(cat => {
+                    const pct = expense > 0 ? Math.round((catTotals[cat] / expense) * 100) : 0;
+                    return `
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-zinc-200 font-medium">${cat}</span>
+                                <span class="text-zinc-400">${formatMoney(catTotals[cat])} (${pct}%)</span>
+                            </div>
+                            <div class="w-full h-2 bg-surface-950 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-violet-500 to-cyan-400 rounded-full" style="width:${pct}%"></div>
+                            </div>
+                        </div>`;
+                }).join('');
+            }
+
+            // Lista filtrada
+            const fType = document.getElementById('filter-tx-type').value;
+            const fCat = document.getElementById('filter-tx-cat').value;
+            const filtered = state.transactions.filter(t => (fType === 'all' || t.type === fType) && (fCat === 'all' || t.category === fCat));
+            const listEl = document.getElementById('tx-list');
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = '<p class="text-xs text-zinc-500 py-6 text-center">No hay movimientos que coincidan con el filtro.</p>';
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(t => {
+                const colorClass = t.type === 'ingreso' ? 'text-emerald-400' : t.type === 'ahorro' ? 'text-cyan-400' : 'text-rose-400';
+                const sign = t.type === 'ingreso' ? '+' : '-';
+                const badge = t.type === 'ingreso' ? 'bg-emerald-500/15 text-emerald-400' : t.type === 'ahorro' ? 'bg-cyan-500/15 text-cyan-400' : 'bg-rose-500/15 text-rose-400';
+                return `
+                    <div class="py-3 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-sm font-medium text-zinc-100 truncate">${t.concept}</p>
+                            <div class="flex items-center gap-2 mt-0.5">
+                                <span class="text-[10px] px-2 py-0.5 rounded-full font-medium ${badge}">${t.category}</span>
+                                <span class="text-[11px] text-zinc-500">${t.date}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <span class="text-sm font-bold ${colorClass}">${sign}${formatMoney(t.amount)}</span>
+                            <button onclick="deleteTransaction(${t.id})" class="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition" title="Eliminar">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function exportFinanceCSV() {
+            const rows = [['Fecha', 'Tipo', 'Concepto', 'Categoría', 'Monto']];
+            state.transactions.forEach(t => rows.push([t.date, t.type, `"${t.concept.replace(/"/g, '""')}"`, t.category, t.amount]));
+            const csv = rows.map(r => r.join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `mivida_gastos_${todayISO()}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('CSV exportado');
+        }
+
+        // ==================== 2. TAREAS ====================
+        function openTaskModal() {
+            document.getElementById('task-title').value = '';
+            openModal('modal-task');
+        }
+
+        function submitTask(e) {
+            e.preventDefault();
+            state.tasks.unshift({
+                id: Date.now(),
+                title: document.getElementById('task-title').value.trim(),
+                category: document.getElementById('task-cat').value,
+                priority: document.getElementById('task-priority').value,
+                done: false
+            });
+            persist();
+            closeModal('modal-task');
+            renderTasks();
+            showToast('Tarea agregada');
+        }
+
+        function toggleTask(id) {
+            const t = state.tasks.find(x => x.id === id);
+            if (t) { t.done = !t.done; persist(); renderTasks(); }
+        }
+
+        function deleteTask(id) {
+            state.tasks = state.tasks.filter(x => x.id !== id);
+            persist();
+            renderTasks();
+            showToast('Tarea eliminada');
+        }
+
+        function renderTasks() {
+            const total = state.tasks.length;
+            const doneCount = state.tasks.filter(t => t.done).length;
+            const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+            document.getElementById('tasks-progress-text').textContent = `${pct}%`;
+            document.getElementById('tasks-progress-bar').style.width = `${pct}%`;
+            document.getElementById('tasks-count-label').textContent = `${doneCount} de ${total} tareas completadas`;
+
+            const fCat = document.getElementById('filter-task-cat').value;
+            const fStatus = document.getElementById('filter-task-status').value;
+            const filtered = state.tasks.filter(t => {
+                if (fCat !== 'all' && t.category !== fCat) return false;
+                if (fStatus === 'done' && !t.done) return false;
+                if (fStatus === 'pending' && t.done) return false;
+                return true;
+            });
+
+            const listEl = document.getElementById('tasks-list');
+            if (filtered.length === 0) {
+                listEl.innerHTML = '<div class="bg-surface-850 border border-zinc-800/80 rounded-2xl p-8 text-center text-sm text-zinc-500">No hay tareas en esta vista.</div>';
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(t => {
+                const priColor = t.priority === 'Alta' ? 'bg-rose-500/15 text-rose-400' : t.priority === 'Media' ? 'bg-amber-500/15 text-amber-400' : 'bg-emerald-500/15 text-emerald-400';
+                return `
+                    <div class="bg-surface-850 border border-zinc-800/80 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3 transition ${t.done ? 'opacity-65' : ''}">
+                        <button onclick="toggleTask(${t.id})" class="flex items-center gap-3 text-left min-w-0 flex-1">
+                            <span class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${t.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-zinc-600 hover:border-violet-400'}">
+                                ${t.done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                            </span>
+                            <div class="min-w-0">
+                                <p class="text-sm font-medium ${t.done ? 'line-through text-zinc-400' : 'text-zinc-100'}">${t.title}</p>
+                                <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-surface-950 text-zinc-300 border border-zinc-800">${t.category}</span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded-full font-medium ${priColor}">${t.priority}</span>
+                                </div>
+                            </div>
+                        </button>
+                        <button onclick="deleteTask(${t.id})" class="p-2 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition shrink-0">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // ==================== 3. BLOC DE NOTAS ====================
+        const TAG_DOT = {
+            violet: 'bg-violet-500',
+            emerald: 'bg-emerald-500',
+            cyan: 'bg-cyan-500',
+            amber: 'bg-amber-500',
+            rose: 'bg-rose-500'
+        };
+
+        function createNewNote() {
+            const note = {
+                id: Date.now(),
+                title: 'Nueva página',
+                tag: 'violet',
+                cover: '',
+                body: '',
+                updatedAt: new Date().toISOString()
+            };
+            state.notes.unshift(note);
+            activeNoteId = note.id;
+            persist();
+            renderNotesList();
+            loadActiveNoteIntoEditor();
+            showToast('Página creada');
+        }
+
+        function selectNote(id) {
+            activeNoteId = id;
+            renderNotesList();
+            loadActiveNoteIntoEditor();
+        }
+
+        function renderNotesList() {
+            const q = document.getElementById('notes-search').value.toLowerCase().trim();
+            const list = state.notes.filter(n => n.title.toLowerCase().includes(q) || n.body.toLowerCase().includes(q));
+            const el = document.getElementById('notes-list');
+            if (list.length === 0) {
+                el.innerHTML = '<p class="text-xs text-zinc-500 text-center py-6">Sin páginas encontradas.</p>';
+                return;
+            }
+            el.innerHTML = list.map(n => `
+                <button onclick="selectNote(${n.id})" class="w-full text-left p-3 rounded-xl border transition ${n.id === activeNoteId ? 'bg-violet-600/15 border-violet-500/40' : 'bg-surface-900/60 border-zinc-800/70 hover:bg-surface-800/60'}">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0 ${TAG_DOT[n.tag] || 'bg-violet-500'}"></span>
+                        <p class="text-sm font-semibold text-zinc-100 truncate">${n.title || 'Sin título'}</p>
+                    </div>
+                    <p class="text-[11px] text-zinc-400 truncate mt-1">${n.body || 'Página vacía...'}</p>
+                </button>`).join('');
+        }
+
+        function loadActiveNoteIntoEditor() {
+            const note = state.notes.find(n => n.id === activeNoteId) || state.notes[0];
+            if (!note) {
+                document.getElementById('note-title-input').value = '';
+                document.getElementById('note-body-input').value = '';
+                return;
+            }
+            activeNoteId = note.id;
+            document.getElementById('note-title-input').value = note.title;
+            document.getElementById('note-body-input').value = note.body;
+            document.getElementById('note-tag-select').value = note.tag || 'violet';
+
+            const img = document.getElementById('note-cover-img');
+            const ph = document.getElementById('note-cover-placeholder');
+            const rm = document.getElementById('note-cover-remove');
+            if (note.cover) {
+                img.src = note.cover;
+                img.classList.remove('hidden');
+                ph.classList.add('hidden');
+                rm.classList.remove('hidden');
+            } else {
+                img.classList.add('hidden');
+                ph.classList.remove('hidden');
+                rm.classList.add('hidden');
+            }
+        }
+
+        function saveCurrentNote() {
+            const note = state.notes.find(n => n.id === activeNoteId);
+            if (!note) return;
+            note.title = document.getElementById('note-title-input').value;
+            note.body = document.getElementById('note-body-input').value;
+            note.tag = document.getElementById('note-tag-select').value;
+            note.updatedAt = new Date().toISOString();
+            persist();
+            renderNotesList();
+        }
+
+        function handleNoteCoverUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                const note = state.notes.find(n => n.id === activeNoteId);
+                if (!note) return;
+                note.cover = reader.result;
+                persist();
+                loadActiveNoteIntoEditor();
+                showToast('Portada actualizada');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function promptNoteCoverURL() {
+            const url = prompt('Pega la URL de la imagen para la portada:');
+            if (!url) return;
+            const note = state.notes.find(n => n.id === activeNoteId);
+            if (!note) return;
+            note.cover = url.trim();
+            persist();
+            loadActiveNoteIntoEditor();
+            showToast('Portada agregada');
+        }
+
+        function removeNoteCover() {
+            const note = state.notes.find(n => n.id === activeNoteId);
+            if (!note) return;
+            note.cover = '';
+            persist();
+            loadActiveNoteIntoEditor();
+        }
+
+        function deleteCurrentNote() {
+            if (state.notes.length <= 1) { showToast('Debes mantener al menos una página'); return; }
+            state.notes = state.notes.filter(n => n.id !== activeNoteId);
+            activeNoteId = state.notes[0]?.id || null;
+            persist();
+            renderNotesList();
+            loadActiveNoteIntoEditor();
+            showToast('Página eliminada');
+        }
+
+        // ==================== 4. METAS ====================
+        function setGoalFilter(term) {
+            activeGoalFilter = term;
+            document.querySelectorAll('.goal-tab-btn').forEach(b => {
+                const active = b.dataset.goalTab === term;
+                b.className = active
+                    ? 'goal-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-violet-600 text-white transition'
+                    : 'goal-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-surface-850 text-zinc-400 border border-zinc-800 hover:text-white transition';
+            });
+            renderGoals();
+        }
+
+        function openGoalModal() {
+            document.getElementById('goal-title').value = '';
+            document.getElementById('goal-target').value = '';
+            document.getElementById('goal-current').value = '0';
+            document.getElementById('goal-cover-url').value = '';
+            document.getElementById('goal-cover-file').value = '';
+            document.getElementById('goal-term').value = activeGoalFilter;
+            openModal('modal-goal');
+        }
+
+        function submitGoal(e) {
+            e.preventDefault();
+            const file = document.getElementById('goal-cover-file').files[0];
+            const create = (coverData) => {
+                state.goals.unshift({
+                    id: Date.now(),
+                    title: document.getElementById('goal-title').value.trim(),
+                    term: document.getElementById('goal-term').value,
+                    target: parseFloat(document.getElementById('goal-target').value),
+                    current: parseFloat(document.getElementById('goal-current').value) || 0,
+                    date: document.getElementById('goal-date').value,
+                    cover: coverData || document.getElementById('goal-cover-url').value.trim()
+                });
+                activeGoalFilter = document.getElementById('goal-term').value;
+                persist();
+                closeModal('modal-goal');
+                setGoalFilter(activeGoalFilter);
+                showToast('Meta creada');
+            };
+            if (file) {
+                const r = new FileReader();
+                r.onload = () => create(r.result);
+                r.readAsDataURL(file);
+            } else {
+                create('');
+            }
+        }
+
+        function openFundGoal(id) {
+            const g = state.goals.find(x => x.id === id);
+            if (!g) return;
+            activeFundGoalId = id;
+            document.getElementById('fund-goal-name').textContent = g.title;
+            document.getElementById('fund-amount').value = '';
+            openModal('modal-goal-fund');
+        }
+
+        function submitGoalFund(e) {
+            e.preventDefault();
+            const g = state.goals.find(x => x.id === activeFundGoalId);
+            if (!g) return;
+            g.current += parseFloat(document.getElementById('fund-amount').value) || 0;
+            persist();
+            closeModal('modal-goal-fund');
+            renderGoals();
+            showToast('Abono sumado a tu meta');
+        }
+
+        function deleteGoal(id) {
+            state.goals = state.goals.filter(x => x.id !== id);
+            persist();
+            renderGoals();
+            showToast('Meta eliminada');
+        }
+
+        function renderGoals() {
+            const grid = document.getElementById('goals-grid');
+            const list = state.goals.filter(g => g.term === activeGoalFilter);
+            if (list.length === 0) {
+                grid.innerHTML = '<div class="col-span-full bg-surface-850 border border-zinc-800/80 rounded-2xl p-10 text-center text-sm text-zinc-500">Aún no tienes metas en este plazo. ¡Crea la primera!</div>';
+                return;
+            }
+            grid.innerHTML = list.map(g => {
+                const pct = Math.min(100, g.target > 0 ? Math.round((g.current / g.target) * 100) : 0);
+                const cover = g.cover
+                    ? `<img src="${g.cover}" alt="${g.title}" class="w-full h-full object-cover" onerror="this.style.display='none'">`
+                    : `<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-violet-900/40 to-cyan-900/40"><i data-lucide="target" class="w-10 h-10 text-violet-400/60"></i></div>`;
+                return `
+                    <div class="bg-surface-850 border border-zinc-800/80 rounded-2xl overflow-hidden flex flex-col">
+                        <div class="h-36 bg-surface-900 relative overflow-hidden">
+                            ${cover}
+                            <button onclick="deleteGoal(${g.id})" class="absolute top-2.5 right-2.5 p-1.5 rounded-lg bg-black/60 hover:bg-rose-600 text-white transition" title="Eliminar">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <div class="p-4 flex-1 flex flex-col">
+                            <h3 class="font-bold text-white text-base mb-1">${g.title}</h3>
+                            <p class="text-[11px] text-zinc-400 mb-3">${g.date ? 'Objetivo: ' + g.date : 'Sin fecha límite'}</p>
+                            <div class="mt-auto space-y-2">
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-zinc-300 font-semibold">${formatMoney(g.current)}</span>
+                                    <span class="text-zinc-400">de ${formatMoney(g.target)} (${pct}%)</span>
+                                </div>
+                                <div class="w-full h-2.5 bg-surface-950 rounded-full overflow-hidden">
+                                    <div class="h-full bg-gradient-to-r from-violet-500 to-emerald-400 rounded-full transition-all" style="width:${pct}%"></div>
+                                </div>
+                                <button onclick="openFundGoal(${g.id})" class="w-full mt-2 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition">
+                                    + Abonar / Avanzar
+                                </button>
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // ==================== 5. CALENDARIO ====================
+        function changeMonth(delta) {
+            calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + delta, 1);
+            renderCalendar();
+        }
+
+        function goToday() {
+            calCursor = new Date();
+            selectedDateISO = todayISO();
+            renderCalendar();
+        }
+
+        function selectDate(iso) {
+            selectedDateISO = iso;
+            renderCalendar();
+        }
+
+        function openEventModal() {
+            document.getElementById('ev-date').value = selectedDateISO;
+            document.getElementById('ev-title').value = '';
+            document.getElementById('ev-note').value = '';
+            openModal('modal-event');
+        }
+
+        function submitEvent(e) {
+            e.preventDefault();
+            const ev = {
+                id: Date.now(),
+                title: document.getElementById('ev-title').value.trim(),
+                date: document.getElementById('ev-date').value,
+                time: document.getElementById('ev-time').value,
+                note: document.getElementById('ev-note').value.trim()
+            };
+            state.events.push(ev);
+            selectedDateISO = ev.date;
+            persist();
+            closeModal('modal-event');
+            renderCalendar();
+            checkUpcomingReminders();
+            showToast('Evento guardado');
+        }
+
+        function deleteEvent(id) {
+            state.events = state.events.filter(x => x.id !== id);
+            persist();
+            renderCalendar();
+            checkUpcomingReminders();
+        }
+
+        function renderCalendar() {
+            const year = calCursor.getFullYear();
+            const month = calCursor.getMonth();
+            const monthName = calCursor.toLocaleDateString('es-CO', { month: 'long', year: 'numeric' });
+            document.getElementById('cal-month-label').textContent = monthName;
+
+            const firstDay = new Date(year, month, 1);
+            const startOffset = (firstDay.getDay() + 6) % 7; // Lunes = 0
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const today = todayISO();
+
+            const grid = document.getElementById('cal-grid');
+            let html = '';
+            for (let i = 0; i < startOffset; i++) html += '<div></div>';
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const hasEv = state.events.some(e => e.date === iso);
+                const isToday = iso === today;
+                const isSel = iso === selectedDateISO;
+                html += `
+                    <button onclick="selectDate('${iso}')" class="aspect-square rounded-xl flex flex-col items-center justify-center text-xs sm:text-sm font-medium relative transition
+                        ${isSel ? 'bg-violet-600 text-white shadow-lg shadow-violet-600/30' : isToday ? 'bg-surface-800 border border-violet-500/60 text-white' : 'hover:bg-surface-800 text-zinc-300'}">
+                        ${d}
+                        ${hasEv ? `<span class="w-1.5 h-1.5 rounded-full mt-0.5 ${isSel ? 'bg-white' : 'bg-amber-400'}"></span>` : ''}
+                    </button>`;
+            }
+            grid.innerHTML = html;
+
+            const selObj = new Date(selectedDateISO + 'T12:00:00');
+            document.getElementById('cal-selected-date-label').textContent = selObj.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' });
+
+            const dayEvents = state.events.filter(e => e.date === selectedDateISO).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+            const listEl = document.getElementById('cal-events-list');
+            if (dayEvents.length === 0) {
+                listEl.innerHTML = '<p class="text-xs text-zinc-500 py-8 text-center">No hay eventos programados para este día.</p>';
+            } else {
+                listEl.innerHTML = dayEvents.map(e => `
+                    <div class="bg-surface-900 border border-zinc-800 rounded-xl p-3 flex items-start justify-between gap-2">
+                        <div>
+                            <p class="text-sm font-semibold text-white">${e.title}</p>
+                            <p class="text-[11px] text-amber-400 font-medium mt-0.5">${e.time || 'Todo el día'}</p>
+                            ${e.note ? `<p class="text-xs text-zinc-400 mt-1">${e.note}</p>` : ''}
+                        </div>
+                        <button onclick="deleteEvent(${e.id})" class="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    </div>`).join('');
+            }
+            lucide.createIcons();
+        }
+
+        function requestNotificationPermission() {
+            if (!('Notification' in window)) {
+                showToast('Tu navegador no soporta notificaciones');
+                return;
+            }
+            Notification.requestPermission().then(perm => {
+                if (perm === 'granted') {
+                    showToast('Notificaciones activadas');
+                    new Notification('MiVida OS', { body: 'Los recordatorios están listos.' });
+                } else {
+                    showToast('Permiso de notificaciones denegado');
+                }
+            });
+        }
+
+        function checkUpcomingReminders() {
+            const today = todayISO();
+            const soon = addDaysISO(3);
+            const upcoming = state.events
+                .filter(e => e.date >= today && e.date <= soon)
+                .sort((a, b) => a.date.localeCompare(b.date));
+
+            const banner = document.getElementById('upcoming-banner');
+            if (upcoming.length > 0) {
+                const next = upcoming[0];
+                const when = next.date === today ? 'Hoy' : next.date;
+                document.getElementById('upcoming-banner-text').textContent = `${next.title} — ${when} ${next.time ? 'a las ' + next.time : ''}`;
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
+        // ==================== ASISTENTE IA LOCAL ====================
+        function openAIModal() {
+            const income = state.transactions.filter(t => t.type === 'ingreso').reduce((a, b) => a + b.amount, 0);
+            const expense = state.transactions.filter(t => t.type === 'gasto').reduce((a, b) => a + b.amount, 0);
+            const savings = state.transactions.filter(t => t.type === 'ahorro').reduce((a, b) => a + b.amount, 0);
+            const pendingTasks = state.tasks.filter(t => !t.done).length;
+            const highPri = state.tasks.filter(t => !t.done && t.priority === 'Alta').length;
+
+            const catTotals = {};
+            state.transactions.filter(t => t.type === 'gasto').forEach(t => catTotals[t.category] = (catTotals[t.category] || 0) + t.amount);
+            const topCat = Object.entries(catTotals).sort((a, b) => b[1] - a[1])[0];
+
+            const rate = income > 0 ? Math.round((savings / income) * 100) : 0;
+            const body = document.getElementById('ai-insights-body');
+            body.innerHTML = `
+                <div class="p-3.5 rounded-xl bg-surface-950 border border-zinc-800">
+                    <p class="text-xs font-semibold text-violet-400 mb-1">Diagnóstico financiero</p>
+                    <p>Tu tasa de ahorro actual es del <strong class="text-white">${rate}%</strong>. ${rate >= 20 ? '¡Excelente ritmo! Estás cumpliendo la meta saludable del 20%.' : 'Si puedes, intenta acercarte al 20% apartando un pequeño monto fijo apenas recibas ingresos.'}</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-surface-950 border border-zinc-800">
+                    <p class="text-xs font-semibold text-cyan-400 mb-1">Mayor categoría de gasto</p>
+                    <p>${topCat ? `Tu mayor gasto está en <strong class="text-white">${topCat[0]}</strong> con <strong class="text-white">${formatMoney(topCat[1])}</strong>.` : 'Aún no hay gastos registrados.'}</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-surface-950 border border-zinc-800">
+                    <p class="text-xs font-semibold text-amber-400 mb-1">Foco en tareas y agenda</p>
+                    <p>Tienes <strong class="text-white">${pendingTasks}</strong> tareas pendientes (${highPri} de prioridad alta) y <strong class="text-white">${state.events.length}</strong> eventos guardados en tu calendario.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-surface-950 border border-zinc-800">
+                    <p class="text-xs font-semibold text-emerald-400 mb-1">Consejo rápido</p>
+                    <p>Tu balance disponible es <strong class="text-white">${formatMoney(income - expense - savings)}</strong>. Puedes destinar una parte a tus metas a corto plazo con el botón <em>+ Abonar</em>.</p>
+                </div>`;
+            openModal('modal-ai');
+        }
+
+        // ==================== AJUSTES Y RESPALDO ====================
+        function openSettingsModal() {
+            document.getElementById('set-currency').value = state.settings.currency || 'COP';
+            document.getElementById('set-apikey').value = state.settings.apiKey || '';
+            openModal('modal-settings');
+        }
+
+        function saveSettings() {
+            state.settings.currency = document.getElementById('set-currency').value;
+            state.settings.apiKey = document.getElementById('set-apikey').value.trim();
+            persist();
+            renderFinance();
+            renderGoals();
+            showToast('Ajustes guardados');
+        }
+
+        function exportBackupJSON() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `mivida_os_backup_${todayISO()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Respaldo JSON descargado');
+        }
+
+        function importBackupJSON(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(reader.result);
+                    if (!parsed.transactions || !parsed.tasks) throw new Error();
+                    state = parsed;
+                    activeNoteId = state.notes[0]?.id || null;
+                    persist();
+                    switchTab('finance');
+                    checkUpcomingReminders();
+                    closeModal('modal-settings');
+                    showToast('Respaldo importado con éxito');
+                } catch {
+                    showToast('Archivo JSON inválido');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetAllData() {
+            state = getDefaultState();
+            activeNoteId = state.notes[0]?.id || null;
+            persist();
+            switchTab('finance');
+            checkUpcomingReminders();
+            closeModal('modal-settings');
+            showToast('Datos restablecidos');
+        }
+
+        // Inicialización
+        window.addEventListener('DOMContentLoaded', () => {
+            switchTab('finance');
+            checkUpcomingReminders();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
