@@ -1598,4 +1598,96 @@
 </script>
 
 </body>
+    <div id="cronometro-app">
+  <div id="crono-display">00:00.0</div>
+  <button id="crono-toggle" type="button">Iniciar</button>
+  <button id="crono-lap" type="button" disabled>Vuelta</button>
+  <button id="crono-reset" type="button">Reiniciar</button>
+  <ul id="crono-laps"></ul>
+</div>
+
+<script>
+(() => {
+  let running = false;
+  let elapsedMs = 0;
+  let lastTick = 0;
+  let rafId = null;
+  let laps = [];
+
+  const display = document.getElementById("crono-display");
+  const toggleBtn = document.getElementById("crono-toggle");
+  const lapBtn = document.getElementById("crono-lap");
+  const resetBtn = document.getElementById("crono-reset");
+  const lapsList = document.getElementById("crono-laps");
+
+  const formatTime = (ms) => {
+    const totalTenths = Math.floor(ms / 100);
+    const tenths = totalTenths % 10;
+    const totalSec = Math.floor(totalTenths / 10);
+    const sec = totalSec % 60;
+    const min = Math.floor(totalSec / 60);
+    return `${String(min).padStart(2, "0")}:${String(sec).padStart(2, "0")}.${tenths}`;
+  };
+
+  const render = () => {
+    const now = performance.now();
+    const current = running ? elapsedMs + (now - lastTick) : elapsedMs;
+    display.textContent = formatTime(current);
+    if (running) rafId = requestAnimationFrame(render);
+  };
+
+  const pause = () => {
+    if (!running) return;
+    elapsedMs += performance.now() - lastTick;
+    running = false;
+    cancelAnimationFrame(rafId);
+    toggleBtn.textContent = "Reanudar";
+    lapBtn.disabled = true;
+    render();
+  };
+
+  toggleBtn.addEventListener("click", () => {
+    if (running) {
+      pause();
+    } else {
+      lastTick = performance.now();
+      running = true;
+      toggleBtn.textContent = "Pausar";
+      lapBtn.disabled = false;
+      render();
+    }
+  });
+
+  lapBtn.addEventListener("click", () => {
+    if (!running) return;
+    const current = elapsedMs + (performance.now() - lastTick);
+    laps.unshift(formatTime(current));
+    lapsList.innerHTML = laps.map((t, i) => `<li>Vuelta ${laps.length - i}: ${t}</li>`).join("");
+  });
+
+  resetBtn.addEventListener("click", () => {
+    running = false;
+    elapsedMs = 0;
+    lastTick = 0;
+    laps = [];
+    cancelAnimationFrame(rafId);
+    lapsList.innerHTML = "";
+    toggleBtn.textContent = "Iniciar";
+    lapBtn.disabled = true;
+    display.textContent = "00:00.0";
+  });
+
+  // Pausa automáticamente si sales de la app o cambias de pestaña
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && running) pause();
+  });
+
+  // Limpia todo al cerrar/descargar la página
+  window.addEventListener("pagehide", () => {
+    running = false;
+    cancelAnimationFrame(rafId);
+  });
+})();
+</script>
+
 </html>
